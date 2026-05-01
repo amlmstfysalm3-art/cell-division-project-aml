@@ -1,0 +1,92 @@
+"use client";
+import { useState } from 'react';
+import Link from 'next/link';
+
+export default function FifthQuiz() {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showScore, setShowScore] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+
+  const questions = [
+    {
+      questionText: "يحدث الانقسام الميتوزي في الكائن الحي بهدف:",
+      answerOptions: [
+        { answerText: "إنتاج الأمشاج", isCorrect: false },
+        { answerText: "النمو وتعويض الأنسجة التالفة", isCorrect: true },
+        { answerText: "الاختزال الوراثي", isCorrect: false },
+        { answerText: "إنتاج حيوانات منوية", isCorrect: false },
+      ],
+    },
+    {
+      questionText: "عدد الكروموسومات في المشيج (الخلية الجنسية) يكون:",
+      answerOptions: [
+        { answerText: "نصف عدد كروموسومات الخلية الجسدية (n)", isCorrect: true },
+        { answerText: "نفس عدد الخلية الجسدية (2n)", isCorrect: false },
+        { answerText: "ضعف العدد", isCorrect: false },
+        { answerText: "92 كروموسوم", isCorrect: false },
+      ],
+    },
+    {
+      questionText: "أي من هذه الخلايا تنقسم انقساماً ميوزياً؟",
+      answerOptions: [
+        { answerText: "خلايا الجلد", isCorrect: false },
+        { answerText: "خلايا العضلات", isCorrect: false },
+        { answerText: "خلايا الخصية والمبيض", isCorrect: true },
+        { answerText: "خلايا العظام", isCorrect: false },
+      ],
+    },
+  ];
+
+  const handleAnswerClick = (isCorrect) => {
+    setSelectedAnswer(isCorrect);
+    if (isCorrect) setScore(score + 1);
+    setTimeout(() => {
+      const nextQuestion = currentQuestion + 1;
+      if (nextQuestion < questions.length) {
+        setCurrentQuestion(nextQuestion);
+        setSelectedAnswer(null);
+      } else { setShowScore(true); }
+    }, 600);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8 flex items-center justify-center text-right" dir="rtl">
+      <div className="max-w-2xl w-full bg-white rounded-[2.5rem] shadow-xl p-10 border border-gray-100">
+        {showScore ? (
+          <div className="text-center py-10">
+            <div className="text-7xl mb-6">🏆</div>
+            <h2 className="text-4xl font-black text-gray-900 mb-4">انتهى الاختبار الخامس!</h2>
+            <p className="text-2xl text-blue-600 font-bold mb-8">درجتك هي: {score} من {questions.length}</p>
+            <div className="flex flex-col gap-4">
+              <Link href="/quiz">
+                <button className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 shadow-lg">العودة لقائمة الاختبارات</button>
+              </Link>
+              <Link href="/">
+                <button className="w-full py-4 bg-gray-100 text-gray-600 rounded-2xl font-bold hover:bg-gray-200">الخروج للرئيسية</button>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            <header className="mb-10">
+              <span className="text-sm font-black text-blue-400 tracking-widest uppercase">السؤال {currentQuestion + 1} / {questions.length}</span>
+              <div className="w-full bg-gray-100 h-2 rounded-full mt-4 overflow-hidden">
+                <div className="bg-blue-600 h-full transition-all duration-500" style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}></div>
+              </div>
+            </header>
+            <section>
+              <h2 className="text-2xl font-black text-gray-800 mb-8 leading-relaxed">{questions[currentQuestion].questionText}</h2>
+              <div className="grid gap-4">
+                {questions[currentQuestion].answerOptions.map((option, index) => (
+                  <button key={index} onClick={() => handleAnswerClick(option.isCorrect)} disabled={selectedAnswer !== null}
+                    className={`p-5 text-right rounded-2xl border-2 font-bold transition-all ${selectedAnswer === null ? 'border-gray-100 hover:border-blue-400 hover:bg-blue-50' : option.isCorrect ? 'border-green-500 bg-green-50 text-green-700 scale-[1.02]' : 'border-red-100 text-gray-300 opacity-50'}`}>{option.answerText}</button>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
